@@ -165,7 +165,7 @@ fn example() -> u32 {
 
 ### 8.7.1 Description
 
-`wrapping(e)` and `checked(e)` are prefix expression forms that fix how the arithmetic written inside `e` behaves on overflow. `wrapping(e)` makes every `+`, `-`, `*` and unary `-` written between its parentheses compute its result modulo two to the power of the operand type's width; `checked(e)` makes them trap, which is what they do anywhere no `wrapping(...)` encloses them. The expression has the type of `e`.
+`wrapping(e)` and `checked(e)` are prefix expression forms that fix how the arithmetic written inside `e` behaves on overflow. `wrapping(e)` makes every `+`, `-`, `*` and unary `-` written between its parentheses compute its result modulo two to the power of the operand type's width, and every narrowing [conversion](#88-integer-conversion) keep the low bits of its operand; `checked(e)` makes them trap, which is what they do anywhere no `wrapping(...)` encloses them. The expression has the type of `e`.
 
 `checked` and `wrapping` are reserved words. Neither may be used as the name of anything.
 
@@ -173,7 +173,7 @@ The forms are lexical and they nest, innermost first: in `wrapping(a * checked(b
 
 `e` is a scalar expression — an integer or a `bool`. A `bool` is admitted because the arithmetic being governed may sit inside a comparison, as in `wrapping(a + b > c)`. A compound, unit or function-typed `e` is ill-formed.
 
-An annotation that contains no `+`, `-`, `*` or unary `-` at a type that can overflow is ill-formed. A negative number is a single literal carrying its own sign rather than a negation applied to a value (see [4.7.3 Numeric](./lexical-structure.md#473-numeric)), so `wrapping(-2147483648)` contains no arithmetic and is ill-formed under the same rule. A `checked(e)` that no `wrapping(...)` encloses names the behaviour already in force: it is well-formed and changes nothing.
+An annotation that contains neither a `+`, `-`, `*` or unary `-` at a type that can overflow nor a narrowing conversion is ill-formed. A negative number is a single literal carrying its own sign rather than a negation applied to a value (see [4.7.3 Numeric](./lexical-structure.md#473-numeric)), so `wrapping(-2147483648)` contains no arithmetic and is ill-formed under the same rule. A `checked(e)` that no `wrapping(...)` encloses names the behaviour already in force: it is well-formed and changes nothing.
 
 ### 8.7.2 Examples
 
@@ -186,6 +186,40 @@ fn fixmul(a: i64, b: i64) -> i64 {
 fn mix(s: u64) -> u64 {
   const C1: u64 = 11400714819323198485;
   return wrapping(s * C1);
+}
+```
+
+## 8.8 Integer Conversion
+
+### 8.8.1 Description
+
+`e as T` converts the integer `e` to the integer type `T`. The expression has the type `T`. It is the only conversion between types in Inference: no value changes its type without one.
+
+The type of `e` and `T` must both be integer types, and they must differ. A conversion to the type `e` already has is ill-formed, and so is a conversion from or to any other type, `bool` included.
+
+`e` may not be a numeric literal. A literal takes its type from where it is written (see [4.7.3 Numeric](./lexical-structure.md#473-numeric)), and the operand of `as` is not a place that gives one, so `5 as u64` is ill-formed and `let x: u64 = 5;` is its well-formed spelling. An operand that takes its type from an `@` is ill-formed for the same reason.
+
+`as` binds tighter than every binary operator, `**` included, and looser than the unary operators, and it is left-associative:
+
+- `-x as i64` is `(-x) as i64`
+- `a * b as u64` is `a * (b as u64)`
+- `a as u32 as u64` is `(a as u32) as u64`
+
+A conversion is *lossless* when `T` holds every value of the type of `e`, as from `u8` to `u32` or from `u32` to `i64`. Its result is the value of `e`, and it cannot fail.
+
+Every other conversion is *narrowing*. That includes a conversion between a signed and an unsigned type that does not hold all of its values, whatever their widths: `i32` to `u64` and `u32` to `i32` are both narrowing. A narrowing conversion is checked: its result is the value of `e` when `T` holds that value, and the program traps when it does not. Written inside a `wrapping(...)`, the conversion does not trap, and its result is the value of `T` that is equal to `e` modulo two to the power of the width of `T` (see [8.7 Arithmetic Overflow](#87-arithmetic-overflow)).
+
+### 8.8.2 Examples
+
+```inference
+fn scaled(amount: u64, rate: u64) -> u64 {
+  const ONE: u128 = 1000000000;
+  let product: u128 = amount as u128 * rate as u128; // cannot trap: a product of two `u64` values fits `u128`
+  return (product / ONE) as u64;                     // traps when the quotient does not fit `u64`
+}
+
+fn low_byte(x: u32) -> u8 {
+  return wrapping(x as u8); // 300 gives 44
 }
 ```
 

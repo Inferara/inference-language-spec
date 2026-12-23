@@ -147,6 +147,12 @@ This repository contains the specification of the Inference programming language
   - [§8.6](./expressions.md#86-binary-operators) Binary Operators
     - [§8.6.1](./expressions.md#861-description) Description
     - [§8.6.2](./expressions.md#862-examples) Examples
+  - [§8.7](./expressions.md#87-arithmetic-overflow) Arithmetic Overflow
+    - [§8.7.1](./expressions.md#871-description) Description
+    - [§8.7.2](./expressions.md#872-examples) Examples
+  - [§8.8](./expressions.md#88-integer-conversion) Integer Conversion
+    - [§8.8.1](./expressions.md#881-description) Description
+    - [§8.8.2](./expressions.md#882-examples) Examples
 - [§9](./statements.md#9-statements) Statements
   - [§9.1](./statements.md#91-assign) Assign
     - [§9.1.1](./statements.md#911-description) Description
