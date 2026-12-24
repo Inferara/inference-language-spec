@@ -242,7 +242,7 @@ Otherwise, meaningful diagnostics are provided.
 
 - The minimal addressable unit for scalar variables in Inference is a 4-byte word (32 bits). Array elements, however, are stored at their natural size according to their type.
 - Inference does not support floating-point numbers.
-- Inference tends to be as explicit as possible, so no implicit type conversions are allowed, as well as there is no dynamic type inference.
+- Inference tends to be as explicit as possible, so no implicit type conversions are allowed (an integer is converted to another integer type with [`as`](./expressions.md#88-integer-conversion)), as well as there is no dynamic type inference.
 - Inference does not support dynamically sized arrays.
 - Inference does not support pointers.
 

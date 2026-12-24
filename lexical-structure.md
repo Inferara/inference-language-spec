@@ -40,6 +40,11 @@ Comments are used to document the code and are ignored by the compiler. Inferenc
 - `const`
 - `assert`
 - `self`
+- `as`
+- `checked`
+- `wrapping`
+
+The names of the primitive types are reserved as well: `bool`, `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`, `u32`, `u64` and `u128`.
 
 ## 4.3 Identifiers
 
