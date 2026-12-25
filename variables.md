@@ -57,7 +57,9 @@ Inference, as a language for formal specification, is intended for use in critic
 > [!WARNING]
 > No default values are allowed.
 
-Each variable must be assigned a value before it is used. Inside quantified contexts it can be assigned the `@` value. In this case, it is assumed that all possible values for the variable are considered.
+Each variable must be given a value in the statement that defines it: a variable definition without an initializer is an error. This holds for `mut` variables too, so a definition cannot be split into a declaration and a later first assignment. Inside quantified contexts the initializer can be the `@` value. In this case, it is assumed that all possible values for the variable are considered.
+
+Requiring the initializer at the definition means a variable has a value at every point where its name is in scope, so no rule about which paths assign it before a use is needed.
 
 ### 7.3.2 Examples
 
@@ -65,6 +67,25 @@ Each variable must be assigned a value before it is used. Inside quantified cont
 fn foo() {
     let len: u32 = @;
     let arr: [i32; len] = @;
+}
+```
+
+A definition with no initializer is rejected, even when an assignment follows before the first use:
+
+```inference
+fn bar() -> i32 {
+    let mut value: i32; // error: `value` must be initialized at its definition
+    value = 42;
+    return value;
+}
+```
+
+It is written with the initializer instead:
+
+```inference
+fn bar() -> i32 {
+    let mut value: i32 = 42;
+    return value;
 }
 ```
 
