@@ -209,7 +209,7 @@ fn foo() {
 
 ### 9.10.1 Description
 
-Variable definition is a statement that declares a variable and optionally initializes it with a value. The type of the variable must be explicitly specified.
+Variable definition is a statement that declares a variable and initializes it with a value. Both the type of the variable and the initializer must be explicitly specified: a definition without an initializer, such as `let x: i32;`, is an error (see [§7.3 Default Values](./variables.md#73-default-values)).
 
 ### 9.10.2 Value Modifiers
 
